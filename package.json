@@ -1,0 +1,15 @@
+{
+  "name": "gorakhpur-doctors",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "wrangler d1 migrations apply gorakhpur-doctors --local --persist-to \"%USERPROFILE%/.gorakhpur-doctors\"",
+    "samples": "wrangler d1 execute gorakhpur-doctors --local --persist-to \"%USERPROFILE%/.gorakhpur-doctors\" --file sample-data.sql",
+    "dev": "wrangler dev --port 8787 --persist-to \"%USERPROFILE%/.gorakhpur-doctors\"",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@fontsource/mukta": "^6.0.0",
+    "wrangler": "^4.177.0"
+  }
+}

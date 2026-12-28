@@ -1,0 +1,12 @@
+{
+  "name": "gorakhpur-doctors",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-01",
+  "assets": { "directory": "./public" },
+  // Change the site name here. It is used on every page.
+  "vars": { "SITE_NAME": "Gorakhpur Doctors" },
+  "d1_databases": [
+    // database_id is replaced with the real one when the site goes online
+    { "binding": "DB", "database_name": "gorakhpur-doctors", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "migrations" }
+  ]
+}
