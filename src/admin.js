@@ -38,17 +38,16 @@ const RANGES = { 7: '7 days', 30: '30 days', 90: '3 months', 180: '6 months' };
 async function report(db, days) {
   const since = daysAgo(days - 1);
   const q = (sql) => db.prepare(sql).bind(since);
-  const [kinds, daily, docs, types, areas, words, missing] = (await db.batch([
+  const [kinds, daily, docs, types, areas, missing] = (await db.batch([
     q('SELECT kind, COUNT(*) n FROM events WHERE day >= ? GROUP BY kind'),
     q('SELECT day, COUNT(DISTINCT visitor) n FROM events WHERE day >= ? GROUP BY day'),
     q(`SELECT d.id, d.name, d.slug, d.specialty, d.area, SUM(e.kind='profile') views, SUM(e.kind='call') calls, SUM(e.kind='whatsapp') wa, SUM(e.kind='direction') dirs
        FROM events e JOIN doctors d ON d.id = e.doctor_id WHERE e.day >= ? GROUP BY d.id ORDER BY calls + wa + dirs DESC, views DESC`),
     q("SELECT specialty k, COUNT(DISTINCT day || visitor) n FROM events WHERE day >= ? AND kind = 'search' AND specialty <> '' GROUP BY k ORDER BY n DESC"),
     q("SELECT area k, COUNT(DISTINCT day || visitor) n FROM events WHERE day >= ? AND kind = 'search' AND area <> '' GROUP BY k ORDER BY n DESC"),
-    q("SELECT q k, COUNT(*) n FROM events WHERE day >= ? AND kind = 'search' AND q <> '' GROUP BY q ORDER BY n DESC LIMIT 15"),
-    q("SELECT q k, specialty, area, COUNT(*) n FROM events WHERE day >= ? AND kind = 'search' AND results = 0 GROUP BY q, specialty, area ORDER BY n DESC LIMIT 15"),
+    q("SELECT specialty, area, COUNT(*) n FROM events WHERE day >= ? AND kind = 'search' AND results = 0 GROUP BY specialty, area ORDER BY n DESC LIMIT 15"),
   ])).map((r) => r.results);
-  return { kinds: Object.fromEntries(kinds.map((r) => [r.kind, r.n])), daily, docs, types, areas, words, missing };
+  return { kinds: Object.fromEntries(kinds.map((r) => [r.kind, r.n])), daily, docs, types, areas, missing };
 }
 
 function chart(daily, days) {
@@ -83,8 +82,7 @@ function reportPage(ctx, r, days, pending, problems) {
   <div class="cols">
     ${table('Doctor types people want', r.types, (x) => TYPES[x.k]?.en || x.k)}
     ${table('Areas people want', r.areas, (x) => AREAS[x.k]?.en || x.k)}
-    ${table('Words people search', r.words, (x) => x.k)}
-    ${table('Searches with no doctor found', r.missing, (x) => [x.k, TYPES[x.specialty]?.en, AREAS[x.area]?.en].filter(Boolean).join(' / ') || 'Open now')}
+    ${table('Searches with no doctor found', r.missing, (x) => [TYPES[x.specialty]?.en, AREAS[x.area]?.en].filter(Boolean).join(', ') || 'No type or area recognised')}
   </div>
   <section><h2>Mistakes reported by visitors</h2>${problems.length ? html`<ul class="plain">${problems.map((p) => html`<li><a href="/admin/doctors/${p.doctor_id}">${p.name}</a>: ${PROBLEMS[p.problem] || p.problem}${p.note && html`, “${p.note}”`} (${p.day}) <form method="post" action="/admin/reports/${p.id}/done"><button class="link">Done</button></form></li>`)}</ul>` : html`<p class="muted">Nothing yet.</p>`}</section>`);
 }

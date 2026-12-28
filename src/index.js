@@ -1,4 +1,4 @@
-import { search, readDoctor, clean, now, hmac } from './lib.js';
+import { search, readDoctor, now, hmac } from './lib.js';
 import { TYPES, AREAS } from './data.js';
 import { home, results, profile, addPage, privacy, message, listUrl, PROBLEMS } from './views.js';
 import { admin, isAdmin, insertDoctor, allow, typed } from './admin.js';
@@ -28,8 +28,8 @@ async function track(req, env, ip) {
     ({ id, specialty, area } = d);
   }
   const day = now().day, visitor = (await hmac(env.ADMIN_PASSWORD, `visitor:${day}:${ip}:${ua}`)).slice(0, 20);
-  await env.DB.prepare('INSERT OR IGNORE INTO events (day, kind, doctor_id, specialty, area, q, results, visitor) VALUES (?,?,?,?,?,?,?,?)')
-    .bind(day, e.kind, id, specialty, area, e.kind === 'search' ? clean(e.q) : '', Math.max(0, Math.min(9999, Number(e.results) | 0)), visitor).run();
+  await env.DB.prepare('INSERT OR IGNORE INTO events (day, kind, doctor_id, specialty, area, results, visitor) VALUES (?,?,?,?,?,?,?)')
+    .bind(day, e.kind, id, specialty, area, Math.max(0, Math.min(9999, Number(e.results) | 0)), visitor).run();
   return none;
 }
 

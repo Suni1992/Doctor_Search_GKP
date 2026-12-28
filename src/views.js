@@ -86,6 +86,8 @@ function card(d) {
 }
 
 export function home(ctx, all) {
+  // Clinics open now come first. The full list is on /doctors.
+  const first = [...all].sort((a, b) => openState(b).open - openState(a).open).slice(0, 12);
   const count = (k, key) => all.filter((d) => d[key] === k).length;
   return layout(ctx, {
     title: `${ctx.site}: find a doctor near you with timing and phone number`,
@@ -96,6 +98,10 @@ export function home(ctx, all) {
       <p lang="hi">गोरखपुर में डॉक्टर खोजें</p>
       ${searchForm()}
       <a class="near" href="/doctors?near=1">${ICONS.direction}Show doctors near me</a>
+    </section>
+    <section><h2>Doctors in Gorakhpur</h2>
+      ${first.length ? html`<ul class="cards">${first.map(card)}</ul>` : html`<p>Doctors will appear here soon.</p>`}
+      ${all.length > first.length && html`<p class="more"><a class="button" href="/doctors">See all ${all.length} doctors</a></p>`}
     </section>
     <section><h2>Choose a doctor type</h2>
       <ul class="types">${Object.entries(TYPES).map(([k, t]) => html`<li><a href="/doctors/${k}"><b>${t.en}</b><span lang="hi">${t.hi}</span><i>${count(k, 'specialty')}</i></a></li>`)}</ul>
@@ -116,7 +122,7 @@ export function results(ctx, f, r, seo) {
     title: `${what} in ${where}: timing, fee and phone number`,
     description: `${what} in ${where}. Compare experience, fee and consulting time, then call or get directions.`,
     canonical: listUrl(r.type, r.area), noindex: !seo || !real,
-    track: { kind: r.type || r.area || f.q ? 'search' : 'visit', specialty: r.type, area: r.area, q: f.q, results: n },
+    track: { kind: r.type || r.area || f.q ? 'search' : 'visit', specialty: r.type, area: r.area, results: n },
     body: html`${searchForm(f)}
     <h1>${what} in ${where}</h1>
     <div class="bar"><p><b>${n}</b> ${n === 1 ? 'doctor' : 'doctors'} found</p>
@@ -214,7 +220,7 @@ export const privacy = (ctx) => layout(ctx, {
   title: `Privacy: ${ctx.site}`, canonical: '/privacy', track: { kind: 'visit' },
   body: html`<h1>Privacy</h1>
   <h2>If you are looking for a doctor</h2>
-  <p>You do not need an account. We count searches, profile views and taps on Call, WhatsApp and Directions, so we know what people need. We store the words you search. Please do not type your name or personal details in the search box.</p>
+  <p>You do not need an account. We count searches, profile views and taps on Call, WhatsApp and Directions, so we know what people need. For a search we save only the doctor type and area, such as “Dentist, Golghar”. We do not save the words you type.</p>
   <p>To avoid counting one person twice in a day, we make a code from your internet address and browser. The code changes every day, and we do not store the address itself.</p>
   <p>“Nearest first” uses your location only inside your phone. It is not sent to us. Google Maps and WhatsApp follow their own privacy rules when you open them.</p>
   <h2>If you are a doctor</h2>

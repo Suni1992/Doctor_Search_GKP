@@ -74,6 +74,7 @@ button, .button { cursor: pointer; font-weight: 600; display: inline-flex; align
 .act { flex: 1 1 auto; display: inline-flex; justify-content: center; align-items: center; gap: .3rem; min-height: 2.9rem; padding: 0 .5rem; border: 1px solid var(--green); border-radius: 6px; font-weight: 600; text-decoration: none; font-size: .98rem; }
 .act svg { width: 1.1rem; height: 1.1rem; flex: none; }
 .act.call { background: var(--green); color: #fff; }
+.more { margin-top: 1rem; }
 .empty { background: var(--pale); padding: 1.5rem; border-radius: 6px; }
 
 .crumb { margin: 0 0 .75rem; }
